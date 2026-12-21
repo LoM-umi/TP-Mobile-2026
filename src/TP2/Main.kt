@@ -1,35 +1,51 @@
 package TP2
 
 fun chercher(source: Array<Pokemon>, id: Int): Pokemon? {
-    TODO()
+    for (p in source) {
+        if (p.id == id) return p
+    }
+    return null
 }
 
 fun ajouter(equipe: MutableList<Pokemon>, p: Pokemon): String {
-    TODO()
+    if (equipe.any { it.id == p.id }) return "Doublon"
+    if (equipe.size >= 3) return "Equipe complete"
+    equipe.add(p.recruter())
+    return "Ajoute"
 }
 
 fun totalPV(equipe: List<Pokemon>): Int {
-    TODO()
+    return equipe.sumOf { it.stats.pv }
 }
 
 fun filtrer(source: Array<Pokemon>, type: Type): List<Pokemon> {
-    TODO()
+    return source.filter { it.type() == type }
 }
 
 fun retirer(equipe: MutableList<Pokemon>, id: Int): Boolean {
-    TODO()
+    return equipe.removeAll { it.id == id }
 }
 
 fun bilan(equipe: List<Pokemon>): IntArray {
-    TODO()
+    val totalAtq = equipe.sumOf { it.stats.attaque }
+    val totalDef = equipe.sumOf { it.stats.defense }
+    val typesDistincts = equipe.map { it.type() }.toSet().size
+    return intArrayOf(totalAtq, totalDef, typesDistincts)
 }
 
 fun renforcer(equipe: List<Pokemon>, id: Int): Boolean {
-    TODO()
+    val p = equipe.firstOrNull { it.id == id } ?: return false
+    p.stats.pv += 10
+    return true
 }
 
 fun faireEvoluer(equipe: MutableList<Pokemon>, id: Int, source: Array<Pokemon>): String {
-    TODO()
+    val index = equipe.indexOfFirst { it.id == id }
+    if (index == -1) return "Absent"
+    val evo = equipe[index].evoluer(source) ?: return "Evolution indisponible"
+    if (equipe.any { it.id == evo.id }) return "Doublon"
+    equipe[index] = evo
+    return "Evolution : ${evo.nom}"
 }
 
 fun afficher(p: Pokemon) {
@@ -76,7 +92,8 @@ fun main() {
                 else println(if (renforcer(equipe, id)) "+10 PV" else "Absent")
             }
             "7" -> {
-                TODO()
+                val b = bilan(equipe)
+                println("ATQ totale : ${b[0]} | DEF totale : ${b[1]} | Types distincts : ${b[2]}")
             }
             "9" -> {
                 print("ID : ")
