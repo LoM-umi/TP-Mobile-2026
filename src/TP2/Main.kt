@@ -1,35 +1,68 @@
 package TP2
 
 fun chercher(source: Array<Pokemon>, id: Int): Pokemon? {
-    TODO()
+    for (p in source) {
+        if (p.id == id) {
+            return p
+        }
+    }
+    return null
 }
 
 fun ajouter(equipe: MutableList<Pokemon>, p: Pokemon): String {
-    TODO()
+    if (equipe.any { it.id == p.id }) {
+        return "Doublon"
+    }
+    if (equipe.size >= 3) {
+        return "Equipe complete"
+    }
+    equipe.add(p.recruter())
+    return "Ajoute"
 }
 
 fun totalPV(equipe: List<Pokemon>): Int {
-    TODO()
+    return equipe.sumOf { it.stats.pv }
 }
 
 fun filtrer(source: Array<Pokemon>, type: Type): List<Pokemon> {
-    TODO()
+    return source.filter { it.type() == type }
 }
 
 fun retirer(equipe: MutableList<Pokemon>, id: Int): Boolean {
-    TODO()
+    val index = equipe.indexOfFirst { it.id == id }
+    if (index != -1) {
+        equipe.removeAt(index)
+        return true
+    }
+    return false
 }
 
 fun bilan(equipe: List<Pokemon>): IntArray {
-    TODO()
+    val sommeAttaque = equipe.sumOf { it.stats.attaque }
+    val sommeDefense = equipe.sumOf { it.stats.defense }
+    val typesDistincts = equipe.map { it.type() }.toSet().size
+
+    return intArrayOf(sommeAttaque, sommeDefense, typesDistincts)
 }
 
 fun renforcer(equipe: List<Pokemon>, id: Int): Boolean {
-    TODO()
+    val membre = equipe.find { it.id == id } ?: return false
+    membre.stats.pv += 10
+    return true
 }
 
 fun faireEvoluer(equipe: MutableList<Pokemon>, id: Int, source: Array<Pokemon>): String {
-    TODO()
+    val index = equipe.indexOfFirst { it.id == id }
+    if (index == -1) {
+        return "Absent"
+    }
+    val membreActuel = equipe[index]
+    val formeEvoluee = membreActuel.evoluer(source) ?: return "Evolution indisponible"
+    if (equipe.any { it.id == formeEvoluee.id }) {
+        return "Doublon"
+    }
+    equipe[index] = formeEvoluee
+    return "Evolution : ${formeEvoluee.nom}"
 }
 
 fun afficher(p: Pokemon) {
