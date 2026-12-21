@@ -1,35 +1,85 @@
 package TP2
 
 fun chercher(source: Array<Pokemon>, id: Int): Pokemon? {
-    TODO()
+    for (p in source) {
+        if (p.id == id) return p
+    }
+    return null
 }
 
 fun ajouter(equipe: MutableList<Pokemon>, p: Pokemon): String {
-    TODO()
+    for (x in equipe) {
+        if (x.id == p.id) return "Deja dans l'equipe"
+    }
+    if (equipe.size >= 6) return "Equipe pleine"
+    equipe.add(p)
+    return p.nom + " ajoute"
 }
 
 fun totalPV(equipe: List<Pokemon>): Int {
-    TODO()
+    var total = 0
+    for (p in equipe) {
+        total = total + p.stats.pv
+    }
+    return total
 }
 
 fun filtrer(source: Array<Pokemon>, type: Type): List<Pokemon> {
-    TODO()
+    val resultat = mutableListOf<Pokemon>()
+    for (p in source) {
+        if (p.type() == type) resultat.add(p)
+    }
+    return resultat
 }
 
 fun retirer(equipe: MutableList<Pokemon>, id: Int): Boolean {
-    TODO()
+    for (i in 0 until equipe.size) {
+        if (equipe[i].id == id) {
+            equipe.removeAt(i)
+            return true
+        }
+    }
+    return false
 }
 
 fun bilan(equipe: List<Pokemon>): IntArray {
-    TODO()
+    var maxPV = 0
+    for (p in equipe) {
+        if (p.stats.pv > maxPV) maxPV = p.stats.pv
+    }
+    return intArrayOf(equipe.size, totalPV(equipe), maxPV)
 }
 
 fun renforcer(equipe: List<Pokemon>, id: Int): Boolean {
-    TODO()
+    for (p in equipe) {
+        if (p.id == id) {
+            p.stats.pv = p.stats.pv + 10
+            return true
+        }
+    }
+    return false
 }
 
 fun faireEvoluer(equipe: MutableList<Pokemon>, id: Int, source: Array<Pokemon>): String {
-    TODO()
+    var index = -1
+    for (i in 0 until equipe.size) {
+        if (equipe[i].id == id) index = i
+    }
+    if (index == -1) return "Absent"
+
+    val suivantId = idSuivant(id)
+    if (suivantId == null) return "Pas d'evolution possible"
+
+    val suivant = chercher(source, suivantId)
+    if (suivant == null) return "Introuvable"
+
+    for (x in equipe) {
+        if (x.id == suivantId) return "Deja dans l'equipe"
+    }
+
+    val ancien = equipe[index]
+    equipe[index] = suivant
+    return ancien.nom + " evolue en " + suivant.nom
 }
 
 fun afficher(p: Pokemon) {
@@ -76,7 +126,8 @@ fun main() {
                 else println(if (renforcer(equipe, id)) "+10 PV" else "Absent")
             }
             "7" -> {
-                TODO()
+                val b = bilan(equipe)
+                println("Pokemon : " + b[0] + " | Total PV : " + b[1] + " | PV max : " + b[2])
             }
             "9" -> {
                 print("ID : ")
