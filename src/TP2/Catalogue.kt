@@ -1,6 +1,5 @@
 package TP2
 
-
 fun catalogue(): Array<Pokemon> = arrayOf(
     PokemonFeu(11, "Charmander", Stats(40, 60, 30)),
     PokemonFeu(12, "Charmeleon", Stats(58, 64, 58)),
