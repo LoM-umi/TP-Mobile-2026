@@ -1,35 +1,88 @@
 package TP2
 
 fun chercher(source: Array<Pokemon>, id: Int): Pokemon? {
-    TODO()
+    for (p in source) {
+        if (p.id == id) {
+            return p
+        }
+    }
+    return null //parcours tab compare id pokemon avec se que on cherche si exixte return pokemon else bull
 }
 
 fun ajouter(equipe: MutableList<Pokemon>, p: Pokemon): String {
-    TODO()
-}
+    if (equipe.any { it.id == p.id }) {
+        return "Doublon"
+    }
+
+    if (equipe.size >= 3) {
+        return "Equipe complete"
+    }
+
+    equipe.add(p.recruter())
+
+    return "Ajoute"}// verfifier si id existe si equibe est de 3 p else recrute p
 
 fun totalPV(equipe: List<Pokemon>): Int {
-    TODO()
-}
+    var total = 0
+
+    for (p in equipe) {
+        total += p.stats.pv
+    }
+
+    return total}//add des pvs des memebres dequipe
 
 fun filtrer(source: Array<Pokemon>, type: Type): List<Pokemon> {
-    TODO()
-}
+    return source.filter { it.type() == type }} //parcours catalogue conserve p de type demander
 
 fun retirer(equipe: MutableList<Pokemon>, id: Int): Boolean {
-    TODO()
-}
+    val pokemon = equipe.firstOrNull { it.id == id }
+
+    if (pokemon == null) {
+        return false
+    }
+
+    equipe.remove(pokemon)
+    return true}
 
 fun bilan(equipe: List<Pokemon>): IntArray {
-    TODO()
-}
+    val totalAttaque = equipe.sumOf { it.stats.attaque }
+    val totalDefense = equipe.sumOf { it.stats.defense }
+    val typesDistincts = equipe.map { it.type() }.distinct().size
+
+    return intArrayOf(totalAttaque, totalDefense, typesDistincts)}
 
 fun renforcer(equipe: List<Pokemon>, id: Int): Boolean {
-    TODO()
+    val pokemon = equipe.firstOrNull { it.id == id }
+
+    if (pokemon == null) {
+        return false
+    }
+
+    pokemon.stats.pv += 10
+    return true
 }
 
-fun faireEvoluer(equipe: MutableList<Pokemon>, id: Int, source: Array<Pokemon>): String {
-    TODO()
+fun faireEvoluer(
+    equipe: MutableList<Pokemon>,
+    id: Int,
+    source: Array<Pokemon>
+): String {
+    val index = equipe.indexOfFirst { it.id == id }
+
+    if (index == -1) {
+        return "Absent"
+    }
+
+    val nouveauPokemon = equipe[index].evoluer(source)
+        ?: return "Evolution indisponible"
+
+    if (equipe.any { it.id == nouveauPokemon.id }) {
+        return "Doublon"
+    }
+
+    equipe[index] = nouveauPokemon
+
+    return "Evolution : ${nouveauPokemon.nom}"
 }
 
 fun afficher(p: Pokemon) {
@@ -76,7 +129,10 @@ fun main() {
                 else println(if (renforcer(equipe, id)) "+10 PV" else "Absent")
             }
             "7" -> {
-                TODO()
+                val resultat = bilan(equipe)
+                println("Attaque totale : ${resultat[0]}")
+                println("Defense totale : ${resultat[1]}")
+                println("Types distincts : ${resultat[2]}")
             }
             "9" -> {
                 print("ID : ")
