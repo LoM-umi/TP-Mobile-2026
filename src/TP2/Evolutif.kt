@@ -1,4 +1,3 @@
-
 package TP2
 
 interface Evolutif {
