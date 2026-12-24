@@ -1,35 +1,94 @@
 package TP2
-
 fun chercher(source: Array<Pokemon>, id: Int): Pokemon? {
-    TODO()
+    for (p in source) {
+        if (p.id == id) {
+            return p
+        }
+    }
+    return null
 }
 
 fun ajouter(equipe: MutableList<Pokemon>, p: Pokemon): String {
-    TODO()
+
+    if (equipe.any { it.id == p.id }) {
+        return "Doublon"
+    }
+
+    if (equipe.size >= 3) {
+        return "Equipe complete"
+    }
+
+    equipe.add(p.recruter())
+    return "Ajoute"
 }
 
 fun totalPV(equipe: List<Pokemon>): Int {
-    TODO()
+    var total = 0
+    for (p in equipe) {
+        total += p.stats.pv
+    }
+    return total
 }
 
-fun filtrer(source: Array<Pokemon>, type: Type): List<Pokemon> {
-    TODO()
+fun filtrer(
+    source: Array<Pokemon>,
+    type: Type
+): List<Pokemon> {
+
+    return source.filter { it.type() == type }
 }
 
 fun retirer(equipe: MutableList<Pokemon>, id: Int): Boolean {
-    TODO()
+    val pokemon = equipe.find { it.id == id }
+    if (pokemon == null) {
+        return false
+    }
+    equipe.remove(pokemon)
+    return true
 }
 
 fun bilan(equipe: List<Pokemon>): IntArray {
-    TODO()
+    var totalAttaque = 0
+    var totalDefense = 0
+    val types = mutableSetOf<Type>()
+    for (p in equipe) {
+        totalAttaque += p.stats.attaque
+        totalDefense += p.stats.defense
+        types.add(p.type())
+    }
+    return intArrayOf(
+        totalAttaque,
+        totalDefense,
+        types.size
+    )
 }
-
 fun renforcer(equipe: List<Pokemon>, id: Int): Boolean {
-    TODO()
+    for (p in equipe) {
+        if (p.id == id) {
+            p.stats.pv += 10
+            return true
+        }
+    }
+    return false
 }
 
-fun faireEvoluer(equipe: MutableList<Pokemon>, id: Int, source: Array<Pokemon>): String {
-    TODO()
+fun faireEvoluer(
+    equipe: MutableList<Pokemon>,
+    id: Int,
+    source: Array<Pokemon>
+): String {
+    val index = equipe.indexOfFirst { it.id == id }
+    if (index == -1) {
+        return "Absent"
+    }
+    val nouveauPokemon = equipe[index].evoluer(source)
+        ?: return "Evolution indisponible"
+    if (equipe.any { it.id == nouveauPokemon.id }) {
+        return "Doublon"
+    }
+
+    equipe[index] = nouveauPokemon
+    return "Evolution : ${nouveauPokemon.nom}"
 }
 
 fun afficher(p: Pokemon) {
@@ -49,11 +108,18 @@ fun main() {
             "2", "3" -> {
                 print("ID : ")
                 val id = readLine()?.trim()?.toIntOrNull()
-                if (id == null) { println("Saisie invalide"); continue }
+                if (id == null) {
+                    println("Saisie invalide")
+                    continue
+                }
                 val p = chercher(source, id)
-                if (p == null) println("Introuvable")
-                else if (choix == "2") afficher(p)
-                else println(ajouter(equipe, p))
+                if (p == null) {
+                    println("Introuvable")
+                } else if (choix == "2") {
+                    afficher(p)
+                } else {
+                    println(ajouter(equipe, p))
+                }
             }
             "4" -> {
                 equipe.forEach { afficher(it) }
@@ -62,28 +128,66 @@ fun main() {
             "5" -> {
                 print("Type : ")
                 val saisie = readLine()?.trim().orEmpty()
-                val type = Type.values().firstOrNull { it.name.equals(saisie, true) }
-                if (type == null) { println("Type inconnu"); continue }
+                val type = Type.values().firstOrNull {
+                    it.name.equals(saisie, true)
+                }
+
+                if (type == null) {
+                    println("Type inconnu")
+                    continue
+                }
+
                 val resultat = filtrer(source, type)
-                if (resultat.isEmpty()) println("Aucun resultat")
-                else resultat.forEach { afficher(it) }
+
+                if (resultat.isEmpty()) {
+                    println("Aucun resultat")
+                } else {
+                    resultat.forEach { afficher(it) }
+                }
             }
             "6", "8" -> {
                 print("ID : ")
                 val id = readLine()?.trim()?.toIntOrNull()
-                if (id == null) { println("Saisie invalide"); continue }
-                if (choix == "6") println(if (retirer(equipe, id)) "Retire" else "Absent")
-                else println(if (renforcer(equipe, id)) "+10 PV" else "Absent")
+                if (id == null) {
+                    println("Saisie invalide")
+                    continue
+                }
+                if (choix == "6") {
+                    println(
+                        if (retirer(equipe, id)) "Retire"
+                        else "Absent"
+                    )
+                } else {
+                    println(
+                        if (renforcer(equipe, id)) "+10 PV"
+                        else "Absent"
+                    )
+                }
             }
+
             "7" -> {
-                TODO()
+
+                val resultat = bilan(equipe)
+
+                println("Attaque totale : ${resultat[0]}")
+                println("Defense totale : ${resultat[1]}")
+                println("Types distincts : ${resultat[2]}")
             }
+
             "9" -> {
+
                 print("ID : ")
+
                 val id = readLine()?.trim()?.toIntOrNull()
-                if (id == null) { println("Saisie invalide"); continue }
+
+                if (id == null) {
+                    println("Saisie invalide")
+                    continue
+                }
+
                 println(faireEvoluer(equipe, id, source))
             }
+
             else -> println("Choix invalide")
         }
     }
