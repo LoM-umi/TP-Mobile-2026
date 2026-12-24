@@ -1,90 +1,146 @@
+
 package TP2
 
-fun chercher(source: Array<Pokemon>, id: Int): Pokemon? {
-    TODO()
-}
-
 fun ajouter(equipe: MutableList<Pokemon>, p: Pokemon): String {
-    TODO()
+    if (equipe.any { it.id == p.id }) {
+        return "Doublon"
+    }
+
+    if (equipe.size >= 3) {
+        return "Equipe complete"
+    }
+
+    equipe.add(p.recruter())
+    return "Ajoute"
 }
 
-fun totalPV(equipe: List<Pokemon>): Int {
-    TODO()
-}
-
-fun filtrer(source: Array<Pokemon>, type: Type): List<Pokemon> {
-    TODO()
-}
-
-fun retirer(equipe: MutableList<Pokemon>, id: Int): Boolean {
-    TODO()
-}
-
-fun bilan(equipe: List<Pokemon>): IntArray {
-    TODO()
-}
-
-fun renforcer(equipe: List<Pokemon>, id: Int): Boolean {
-    TODO()
-}
-
-fun faireEvoluer(equipe: MutableList<Pokemon>, id: Int, source: Array<Pokemon>): String {
-    TODO()
-}
-
-fun afficher(p: Pokemon) {
-    println("#${p.id} ${p.nom} | ${p.type()} | ${p.stats.pv} PV | ATQ ${p.stats.attaque} | DEF ${p.stats.defense}")
-}
-
-fun main() {
-    val source = catalogue()
-    val equipe = mutableListOf<Pokemon>()
-    while (true) {
-        println("1. Catalogue   2. Chercher   3. Ajouter   4. Equipe")
-        println("5. Filtrer     6. Retirer    7. Bilan     8. Renforcer   9. Evoluer   0. Quitter")
-        print("Choix : ")
-        when (val choix = readLine()?.trim() ?: return) {
-            "0" -> return
-            "1" -> source.forEach { afficher(it) }
-            "2", "3" -> {
-                print("ID : ")
-                val id = readLine()?.trim()?.toIntOrNull()
-                if (id == null) { println("Saisie invalide"); continue }
-                val p = chercher(source, id)
-                if (p == null) println("Introuvable")
-                else if (choix == "2") afficher(p)
-                else println(ajouter(equipe, p))
-            }
-            "4" -> {
-                equipe.forEach { afficher(it) }
-                println("Total : ${totalPV(equipe)} PV")
-            }
-            "5" -> {
-                print("Type : ")
-                val saisie = readLine()?.trim().orEmpty()
-                val type = Type.values().firstOrNull { it.name.equals(saisie, true) }
-                if (type == null) { println("Type inconnu"); continue }
-                val resultat = filtrer(source, type)
-                if (resultat.isEmpty()) println("Aucun resultat")
-                else resultat.forEach { afficher(it) }
-            }
-            "6", "8" -> {
-                print("ID : ")
-                val id = readLine()?.trim()?.toIntOrNull()
-                if (id == null) { println("Saisie invalide"); continue }
-                if (choix == "6") println(if (retirer(equipe, id)) "Retire" else "Absent")
-                else println(if (renforcer(equipe, id)) "+10 PV" else "Absent")
-            }
-            "7" -> {
-                TODO()
-            }
-            "9" -> {
-                print("ID : ")
-                val id = readLine()?.trim()?.toIntOrNull()
-                if (id == null) { println("Saisie invalide"); continue }
-                println(faireEvoluer(equipe, id, source))
-            }
-            else -> println("Choix invalide")
+// 1. Chercher un Pokemon par son identifiant
+fun chercher(source: Array<Pokemon>, id: Int): Pokemon? {
+    for (pokemon in source) {
+        if (pokemon.id == id) {
+            return pokemon
         }
     }
+    return null
+}
+
+// 2. Filtrer les Pokemon par type
+fun filtrer(source: Array<Pokemon>, type: Type): List<Pokemon> {
+    return source.filter { it.type() == type }
+}
+
+// 3. Calculer le total des PV de l'equipe
+fun totalPV(equipe: List<Pokemon>): Int {
+    return equipe.sumOf { it.stats.pv }
+}
+
+// 4. Retirer un Pokemon de l'equipe
+fun retirer(equipe: MutableList<Pokemon>, id: Int): Boolean {
+    val index = equipe.indexOfFirst { it.id == id }
+
+    if (index == -1) {
+        return false
+    }
+
+    equipe.removeAt(index)
+    return true
+}
+
+// 5. Calculer le bilan de l'equipe
+fun bilan(equipe: List<Pokemon>): IntArray {
+    val totalAttaque = equipe.sumOf { it.stats.attaque }
+    val totalDefense = equipe.sumOf { it.stats.defense }
+    val nombreTypes = equipe.map { it.type() }.toSet().size
+
+    return intArrayOf(totalAttaque, totalDefense, nombreTypes)
+}
+
+// 6. Renforcer un Pokemon (+10 PV)
+fun renforcer(equipe: List<Pokemon>, id: Int): Boolean {
+    val pokemon = equipe.find { it.id == id } ?: return false
+
+    pokemon.stats.pv += 10
+    return true
+}
+
+// 7. Faire evoluer un Pokemon
+fun faireEvoluer(
+    equipe: MutableList<Pokemon>,
+    id: Int,
+    source: Array<Pokemon>
+): String {
+
+    val index = equipe.indexOfFirst { it.id == id }
+
+    if (index == -1) {
+        return "Absent"
+    }
+
+    val pokemonActuel = equipe[index]
+    val pokemonEvolution = pokemonActuel.evoluer(source)
+        ?: return "Evolution indisponible"
+
+    if (equipe.any { it.id == pokemonEvolution.id }) {
+        return "Doublon"
+    }
+
+    equipe[index] = pokemonEvolution
+
+    return "Evolution : ${pokemonEvolution.nom}"
+}
+
+// 8. Programme principal
+fun main() {
+
+    val source = catalogue()
+    val equipe = mutableListOf<Pokemon>()
+
+    println("===== MON POKEDEX KOTLIN =====")
+
+    println("\n--- Recherche ---")
+    println(chercher(source, 21)?.nom ?: "Pokemon introuvable")
+
+    println("\n--- Filtrage ---")
+    println("Pokemon de type FEU : ${filtrer(source, Type.FEU).size}")
+
+    println("\n--- Ajout des Pokemon ---")
+    val ids = listOf(11, 11, 21, 31, 41)
+
+    for (id in ids) {
+        val pokemon = chercher(source, id)
+        if (pokemon != null) {
+            println("Ajout de ${pokemon.nom} : ${ajouter(equipe, pokemon)}")
+        }
+    }
+
+    println("\n--- Equipe ---")
+    for (pokemon in equipe) {
+        println("${pokemon.nom} | PV : ${pokemon.stats.pv}")
+    }
+
+    println("Total PV : ${totalPV(equipe)}")
+
+    println("\n--- Bilan ---")
+    val resultat = bilan(equipe)
+    println("Attaque totale : ${resultat[0]}")
+    println("Defense totale : ${resultat[1]}")
+    println("Nombre de types : ${resultat[2]}")
+
+    println("\n--- Renforcement ---")
+    println("Renforcement : ${renforcer(equipe, 11)}")
+    println("Renforcement : ${renforcer(equipe, 11)}")
+    println("PV de Charmander : ${chercher(equipe.toTypedArray(), 11)?.stats?.pv}")
+
+    println("\n--- Evolution ---")
+    println(faireEvoluer(equipe, 11, source))
+
+    println("\n--- Retrait ---")
+    println("Retrait : ${retirer(equipe, 21)}")
+
+    println("\n--- Equipe finale ---")
+    for (pokemon in equipe) {
+        println("${pokemon.nom} | PV : ${pokemon.stats.pv}")
+    }
+
+    println("Total PV final : ${totalPV(equipe)}")
 }
