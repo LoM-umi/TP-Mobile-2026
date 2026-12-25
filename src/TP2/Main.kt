@@ -30,7 +30,10 @@ fun retirer(equipe: MutableList<Pokemon>, id: Int): Boolean {
 }
 
 fun bilan(equipe: List<Pokemon>): IntArray {
-    TODO()
+    val attaque = equipe.sumOf { it.stats.attaque }
+    val defense = equipe.sumOf { it.stats.defense }
+    val types = equipe.map { it.type() }.toSet()
+    return intArrayOf(attaque, defense, types.size)
 }
 
 fun renforcer(equipe: List<Pokemon>, id: Int): Boolean {
@@ -85,7 +88,10 @@ fun main() {
                 else println(if (renforcer(equipe, id)) "+10 PV" else "Absent")
             }
             "7" -> {
-                TODO()
+                val resultat = bilan(equipe)
+                println("Attaque totale : ${resultat[0]}")
+                println("Defense totale : ${resultat[1]}")
+                println("Types distincts : ${resultat[2]}")
             }
             "9" -> {
                 print("ID : ")
