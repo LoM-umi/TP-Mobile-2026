@@ -43,7 +43,12 @@ fun renforcer(equipe: List<Pokemon>, id: Int): Boolean {
 }
 
 fun faireEvoluer(equipe: MutableList<Pokemon>, id: Int, source: Array<Pokemon>): String {
-    TODO()
+    val index = equipe.indexOfFirst { it.id == id }
+    if (index == -1) return "Absent"
+    val nouveau = equipe[index].evoluer(source) ?: return "Evolution indisponible"
+    if (equipe.any { it.id == nouveau.id }) return "Doublon"
+    equipe[index] = nouveau
+    return "Evolution : ${nouveau.nom}"
 }
 
 fun afficher(p: Pokemon) {

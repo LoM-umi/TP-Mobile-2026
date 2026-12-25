@@ -5,6 +5,7 @@ abstract class Pokemon(val id: Int, val nom: String, val stats: Stats) : Evoluti
     abstract fun recruter(): Pokemon
 
     override fun evoluer(source: Array<Pokemon>): Pokemon? {
-        TODO()
+        val suivant = idSuivant(id) ?: return null
+        return chercher(source, suivant)?.recruter()
     }
 }
