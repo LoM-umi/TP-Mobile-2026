@@ -1,35 +1,54 @@
 package TP2
 
 fun chercher(source: Array<Pokemon>, id: Int): Pokemon? {
-    TODO()
+    for (p in source) {
+        if (p.id == id) return p
+    }
+    return null
 }
 
 fun ajouter(equipe: MutableList<Pokemon>, p: Pokemon): String {
-    TODO()
+    if (equipe.any { it.id == p.id }) return "Doublon"
+    if (equipe.size >= 3) return "Equipe complete"
+    equipe.add(p.recruter())
+    return "Ajoute"
 }
 
 fun totalPV(equipe: List<Pokemon>): Int {
-    TODO()
+    return equipe.sumOf { it.stats.pv }
 }
 
 fun filtrer(source: Array<Pokemon>, type: Type): List<Pokemon> {
-    TODO()
+    return source.filter { it.type() == type }
 }
 
 fun retirer(equipe: MutableList<Pokemon>, id: Int): Boolean {
-    TODO()
+    val index = equipe.indexOfFirst { it.id == id }
+    if (index == -1) return false
+    equipe.removeAt(index)
+    return true
 }
 
 fun bilan(equipe: List<Pokemon>): IntArray {
-    TODO()
+    val attaque = equipe.sumOf { it.stats.attaque }
+    val defense = equipe.sumOf { it.stats.defense }
+    val types = equipe.map { it.type() }.toSet()
+    return intArrayOf(attaque, defense, types.size)
 }
 
 fun renforcer(equipe: List<Pokemon>, id: Int): Boolean {
-    TODO()
+    val p = equipe.firstOrNull { it.id == id } ?: return false
+    p.stats.pv += 10
+    return true
 }
 
 fun faireEvoluer(equipe: MutableList<Pokemon>, id: Int, source: Array<Pokemon>): String {
-    TODO()
+    val index = equipe.indexOfFirst { it.id == id }
+    if (index == -1) return "Absent"
+    val nouveau = equipe[index].evoluer(source) ?: return "Evolution indisponible"
+    if (equipe.any { it.id == nouveau.id }) return "Doublon"
+    equipe[index] = nouveau
+    return "Evolution : ${nouveau.nom}"
 }
 
 fun afficher(p: Pokemon) {
@@ -76,7 +95,10 @@ fun main() {
                 else println(if (renforcer(equipe, id)) "+10 PV" else "Absent")
             }
             "7" -> {
-                TODO()
+                val resultat = bilan(equipe)
+                println("Attaque totale : ${resultat[0]}")
+                println("Defense totale : ${resultat[1]}")
+                println("Types distincts : ${resultat[2]}")
             }
             "9" -> {
                 print("ID : ")
