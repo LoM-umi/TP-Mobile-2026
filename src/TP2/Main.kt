@@ -12,7 +12,6 @@ fun chercher(source: Array<Pokemon>, id: Int): Pokemon? {
 
 // 2. Ajouter un Pokemon a l'equipe
 fun ajouter(equipe: MutableList<Pokemon>, p: Pokemon): String {
-
     if (equipe.any { it.id == p.id }) {
         return "Doublon"
     }
@@ -43,7 +42,6 @@ fun filtrer(source: Array<Pokemon>, type: Type): List<Pokemon> {
 
 // 5. Retirer un Pokemon de l'equipe
 fun retirer(equipe: MutableList<Pokemon>, id: Int): Boolean {
-
     val index = equipe.indexOfFirst { it.id == id }
 
     if (index == -1) {
@@ -56,10 +54,8 @@ fun retirer(equipe: MutableList<Pokemon>, id: Int): Boolean {
 
 // 6. Analyser la composition de l'equipe
 fun bilan(equipe: List<Pokemon>): IntArray {
-
     var totalAttaque = 0
     var totalDefense = 0
-
     val types = mutableSetOf<Type>()
 
     for (p in equipe) {
@@ -77,12 +73,10 @@ fun bilan(equipe: List<Pokemon>): IntArray {
 
 // 7. Renforcer un Pokemon
 fun renforcer(equipe: List<Pokemon>, id: Int): Boolean {
-
     val pokemon = equipe.firstOrNull { it.id == id }
         ?: return false
 
     pokemon.stats.pv += 10
-
     return true
 }
 
@@ -92,7 +86,6 @@ fun faireEvoluer(
     id: Int,
     source: Array<Pokemon>
 ): String {
-
     val index = equipe.indexOfFirst { it.id == id }
 
     if (index == -1) {
@@ -100,7 +93,6 @@ fun faireEvoluer(
     }
 
     val pokemon = equipe[index]
-
     val evolution = pokemon.evoluer(source)
         ?: return "Evolution indisponible"
 
@@ -109,7 +101,6 @@ fun faireEvoluer(
     }
 
     equipe[index] = evolution
-
     return "Evolution : ${evolution.nom}"
 }
 
@@ -124,28 +115,22 @@ fun afficher(p: Pokemon) {
 
 // Programme principal
 fun main() {
-
     val source = catalogue()
     val equipe = mutableListOf<Pokemon>()
 
     while (true) {
-
-        println("\n1. Catalogue   2. Chercher   3. Ajouter   4. Equipe")
-        println("5. Filtrer     6. Retirer    7. Bilan     8. Renforcer")
-        println("9. Evoluer     0. Quitter")
+        println("1. Catalogue   2. Chercher   3. Ajouter   4. Equipe")
+        println("5. Filtrer     6. Retirer    7. Bilan     8. Renforcer   9. Evoluer   0. Quitter")
 
         print("Choix : ")
 
         when (val choix = readLine()?.trim() ?: return) {
-
             "0" -> return
 
             "1" -> source.forEach { afficher(it) }
 
             "2", "3" -> {
-
                 print("ID : ")
-
                 val id = readLine()?.trim()?.toIntOrNull()
 
                 if (id == null) {
@@ -165,16 +150,12 @@ fun main() {
             }
 
             "4" -> {
-
                 equipe.forEach { afficher(it) }
-
                 println("Total : ${totalPV(equipe)} PV")
             }
 
             "5" -> {
-
                 print("Type : ")
-
                 val saisie = readLine()?.trim().orEmpty()
 
                 val type = Type.values().firstOrNull {
@@ -196,9 +177,7 @@ fun main() {
             }
 
             "6", "8" -> {
-
                 print("ID : ")
-
                 val id = readLine()?.trim()?.toIntOrNull()
 
                 if (id == null) {
@@ -220,7 +199,6 @@ fun main() {
             }
 
             "7" -> {
-
                 val resultat = bilan(equipe)
 
                 println("Total attaque : ${resultat[0]}")
@@ -229,9 +207,7 @@ fun main() {
             }
 
             "9" -> {
-
                 print("ID : ")
-
                 val id = readLine()?.trim()?.toIntOrNull()
 
                 if (id == null) {
