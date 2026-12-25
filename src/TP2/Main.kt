@@ -1,35 +1,62 @@
 package TP2
 
 fun chercher(source: Array<Pokemon>, id: Int): Pokemon? {
-    TODO()
+    for (p in source) {
+        if (p.id == id) return p
+    }
+    return null
 }
 
 fun ajouter(equipe: MutableList<Pokemon>, p: Pokemon): String {
-    TODO()
+    if (equipe.any { it.id == p.id }) return "Doublon"
+    if (equipe.size >= 3) return "Equipe complete"
+    equipe.add(p.recruter())
+    return "Ajoute"
 }
 
-fun totalPV(equipe: List<Pokemon>): Int {
-    TODO()
-}
+fun totalPV(equipe: List<Pokemon>): Int=equipe.sumOf {it.stats.pv}
 
-fun filtrer(source: Array<Pokemon>, type: Type): List<Pokemon> {
-    TODO()
-}
+fun filtrer(source: Array<Pokemon>, type: Type): List<Pokemon> =
+    source.filter { it.type() == type}
+
 
 fun retirer(equipe: MutableList<Pokemon>, id: Int): Boolean {
-    TODO()
+    val index = equipe.indexOfFirst { it.id == id }
+    if (index == -1) return false
+    equipe.removeAt(index)
+    return true
 }
 
 fun bilan(equipe: List<Pokemon>): IntArray {
-    TODO()
+    var attaques = 0
+    var defenses = 0
+    val types = mutableSetOf<Type>()
+    for (p in equipe) {
+        attaques += p.stats.attaque
+        defenses += p.stats.defense
+        types.add(p.type())
+    }
+    return intArrayOf(attaques, defenses, types.size)
+
 }
 
 fun renforcer(equipe: List<Pokemon>, id: Int): Boolean {
-    TODO()
+    for (p in equipe) {
+        if (p.id == id) {
+            p.stats.pv += 10
+            return true
+        }
+    }
+    return false
 }
 
 fun faireEvoluer(equipe: MutableList<Pokemon>, id: Int, source: Array<Pokemon>): String {
-    TODO()
+    val index = equipe.indexOfFirst { it.id == id }
+    if (index == -1) return "Absent"
+    val evolution = equipe[index].evoluer(source) ?: return "Evolution indisponible"
+    if (equipe.any { it.id == evolution.id }) return "Doublon"
+    equipe[index] = evolution
+    return "Evolution : ${evolution.nom}"
 }
 
 fun afficher(p: Pokemon) {
@@ -76,7 +103,8 @@ fun main() {
                 else println(if (renforcer(equipe, id)) "+10 PV" else "Absent")
             }
             "7" -> {
-                TODO()
+                val b = bilan(equipe)
+                println("Attaque : ${b[0]} | Defense : ${b[1]} | Types : ${b[2]}")
             }
             "9" -> {
                 print("ID : ")
