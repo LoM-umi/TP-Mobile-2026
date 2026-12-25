@@ -37,7 +37,9 @@ fun bilan(equipe: List<Pokemon>): IntArray {
 }
 
 fun renforcer(equipe: List<Pokemon>, id: Int): Boolean {
-    TODO()
+    val p = equipe.firstOrNull { it.id == id } ?: return false
+    p.stats.pv += 10
+    return true
 }
 
 fun faireEvoluer(equipe: MutableList<Pokemon>, id: Int, source: Array<Pokemon>): String {
