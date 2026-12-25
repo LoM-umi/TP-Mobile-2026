@@ -1,6 +1,6 @@
 package TP2
 
-// 1. Rechercher un Pokemon par son ID
+
 fun chercher(source: Array<Pokemon>, id: Int): Pokemon? {
     for (p in source) {
         if (p.id == id) {
@@ -10,7 +10,7 @@ fun chercher(source: Array<Pokemon>, id: Int): Pokemon? {
     return null
 }
 
-// 2. Ajouter un Pokemon a l'equipe
+
 fun ajouter(equipe: MutableList<Pokemon>, p: Pokemon): String {
     if (equipe.any { it.id == p.id }) {
         return "Doublon"
@@ -24,7 +24,7 @@ fun ajouter(equipe: MutableList<Pokemon>, p: Pokemon): String {
     return "Ajoute"
 }
 
-// 3. Calculer le total des PV
+
 fun totalPV(equipe: List<Pokemon>): Int {
     var total = 0
 
@@ -35,12 +35,12 @@ fun totalPV(equipe: List<Pokemon>): Int {
     return total
 }
 
-// 4. Filtrer les Pokemon par type
+
 fun filtrer(source: Array<Pokemon>, type: Type): List<Pokemon> {
     return source.filter { it.type() == type }
 }
 
-// 5. Retirer un Pokemon de l'equipe
+
 fun retirer(equipe: MutableList<Pokemon>, id: Int): Boolean {
     val index = equipe.indexOfFirst { it.id == id }
 
@@ -52,7 +52,7 @@ fun retirer(equipe: MutableList<Pokemon>, id: Int): Boolean {
     return true
 }
 
-// 6. Analyser la composition de l'equipe
+
 fun bilan(equipe: List<Pokemon>): IntArray {
     var totalAttaque = 0
     var totalDefense = 0
@@ -71,7 +71,7 @@ fun bilan(equipe: List<Pokemon>): IntArray {
     )
 }
 
-// 7. Renforcer un Pokemon
+
 fun renforcer(equipe: List<Pokemon>, id: Int): Boolean {
     val pokemon = equipe.firstOrNull { it.id == id }
         ?: return false
@@ -80,7 +80,7 @@ fun renforcer(equipe: List<Pokemon>, id: Int): Boolean {
     return true
 }
 
-// 8. Faire evoluer un Pokemon
+
 fun faireEvoluer(
     equipe: MutableList<Pokemon>,
     id: Int,
@@ -104,7 +104,7 @@ fun faireEvoluer(
     return "Evolution : ${evolution.nom}"
 }
 
-// Afficher un Pokemon
+
 fun afficher(p: Pokemon) {
     println(
         "#${p.id} ${p.nom} | ${p.type()} | " +
@@ -113,7 +113,7 @@ fun afficher(p: Pokemon) {
     )
 }
 
-// Programme principal
+
 fun main() {
     val source = catalogue()
     val equipe = mutableListOf<Pokemon>()
