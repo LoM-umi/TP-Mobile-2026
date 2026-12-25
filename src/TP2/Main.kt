@@ -82,7 +82,7 @@ fun main() {
             "5" -> {
                 print("Type : ")
                 val saisie = readLine()?.trim().orEmpty()
-                val type = Type.values().firstOrNull { it.name.equals(saisie, true) }
+                val type = Type.entries.firstOrNull { it.name.equals(saisie, true) }
                 if (type == null) { println("Type inconnu"); continue }
                 val resultat = filtrer(source, type)
                 if (resultat.isEmpty()) println("Aucun resultat")
